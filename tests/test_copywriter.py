@@ -1,5 +1,6 @@
 
 import unittest
+from unittest.mock import patch, AsyncMock
 
 from pydantic import ValidationError
 
@@ -14,23 +15,30 @@ from src.schemas import CopywritingRequest
 
 class TestCopywriter(unittest.TestCase):
 
-    def test_tone_transformation(self):
-        original_text = "Our millet mix is healthy and tasty."
+    @patch("src.copywriter.generate_text")
+    def test_tone_transformation(self, mock_generate):
+
+        mock_generate.return_value = "A playful rewrite of your copy!"
 
         result = transform_tone(
-            original_text,
+            "Our millet mix is healthy and tasty.",
             "playful",
             "instagram",
             "medium"
         )
 
-        self.assertIsInstance(result, str)
-        self.assertTrue(result.strip())
+        self.assertEqual(
+            result,
+            "A playful rewrite of your copy!"
+        )
 
-        print("\nOriginal:", original_text)
-        print("Transformed:", result)
+        mock_generate.assert_called_once()
 
-    def test_custom_generation_settings(self):
+    @patch("src.copywriter.generate_text")
+    def test_custom_generation_settings(self, mock_generate):
+
+        mock_generate.return_value = "Professional copy."
+
         result = transform_tone(
             "Our millet mix is healthy and tasty.",
             "professional",
@@ -40,10 +48,17 @@ class TestCopywriter(unittest.TestCase):
             top_p=0.8
         )
 
-        self.assertIsInstance(result, str)
-        self.assertTrue(result.strip())
+        self.assertEqual(result, "Professional copy.")
+
+        mock_generate.assert_called_once()
+
+        call_kwargs = mock_generate.call_args.kwargs
+
+        self.assertEqual(call_kwargs["temperature"], 0.3)
+        self.assertEqual(call_kwargs["top_p"], 0.8)
 
     def test_empty_text_is_rejected(self):
+
         with self.assertRaises(ValidationError):
             CopywritingRequest(
                 text="",
@@ -53,6 +68,7 @@ class TestCopywriter(unittest.TestCase):
             )
 
     def test_too_long_text_is_rejected(self):
+
         with self.assertRaises(ValidationError):
             CopywritingRequest(
                 text="A" * 5001,
@@ -62,6 +78,7 @@ class TestCopywriter(unittest.TestCase):
             )
 
     def test_invalid_tone_is_rejected(self):
+
         with self.assertRaises(ValidationError):
             CopywritingRequest(
                 text="Hello world",
@@ -71,6 +88,7 @@ class TestCopywriter(unittest.TestCase):
             )
 
     def test_valid_tone_is_accepted(self):
+
         request = CopywritingRequest(
             text="Hello world",
             tone="playful",
@@ -81,6 +99,7 @@ class TestCopywriter(unittest.TestCase):
         self.assertEqual(request.tone, "playful")
 
     def test_invalid_platform_is_rejected(self):
+
         with self.assertRaises(ValidationError):
             CopywritingRequest(
                 text="Hello world",
@@ -90,6 +109,7 @@ class TestCopywriter(unittest.TestCase):
             )
 
     def test_valid_platform_is_accepted(self):
+
         request = CopywritingRequest(
             text="Hello world",
             tone="playful",
@@ -102,7 +122,11 @@ class TestCopywriter(unittest.TestCase):
 
 class TestAsyncCopywriter(unittest.IsolatedAsyncioTestCase):
 
-    async def test_async_tone_transformation(self):
+    @patch("src.copywriter.generate_text_async", new_callable=AsyncMock)
+    async def test_async_tone_transformation(self, mock_generate):
+
+        mock_generate.return_value = "Async playful copy!"
+
         result = await transform_tone_async(
             "Our millet mix is healthy and tasty.",
             "playful",
@@ -110,12 +134,19 @@ class TestAsyncCopywriter(unittest.IsolatedAsyncioTestCase):
             "short"
         )
 
-        self.assertIsInstance(result, str)
-        self.assertTrue(result.strip())
+        self.assertEqual(result, "Async playful copy!")
 
-        print("\nAsync copywriting result:", result)
+        mock_generate.assert_awaited_once()
 
-    async def test_concurrent_generation(self):
+    @patch("src.copywriter.transform_tone_async", new_callable=AsyncMock)
+    async def test_concurrent_generation(self, mock_transform):
+
+        mock_transform.side_effect = [
+            "Playful copy",
+            "Professional copy",
+            "Friendly copy"
+        ]
+
         requests = [
             {
                 "text": "Our millet mix is healthy and tasty.",
@@ -144,16 +175,19 @@ class TestAsyncCopywriter(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(len(results), 3)
 
-        for result in results:
-            self.assertIsInstance(result, str)
-            self.assertTrue(result.strip())
+        self.assertEqual(
+            results,
+            [
+                "Playful copy",
+                "Professional copy",
+                "Friendly copy"
+            ]
+        )
 
-        print("\nConcurrent generation results:")
-
-        for index, result in enumerate(results, start=1):
-            print(f"\nResult {index}:", result)
+        self.assertEqual(mock_transform.await_count, 3)
 
     async def test_invalid_concurrency_limit(self):
+
         with self.assertRaises(ValueError):
             await transform_multiple_async(
                 [],

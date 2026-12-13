@@ -17,7 +17,7 @@ Choose a tone, select a target platform, specify the desired length, and let AI 
 - **Copy History:** View previously saved outputs.
 - **Input Validation:** Validate text, tone, platform, and output length.
 - **Retry Handling:** Automatically retry selected temporary Gemini API errors.
-- **Asynchronous Generation:** Support asynchronous and concurrent copy generation through the Python modules.
+- **Asynchronous Generation:** Support asynchronous and concurrent copy generation through Python modules.
 
 ## Technologies Used
 
@@ -50,12 +50,12 @@ COPYFORGE-AI/
 │
 └── tests/
     ├── test_copywriter.py
-    ├── test_gemini.py
+    ├── integration_gemini.py
     ├── test_retry.py
     └── test_file_manager.py
 ```
 
-**Note:** The `.env` file, `.venv/` virtual environment, and `outputs/` directory are created or maintained locally and excluded from version control.
+**Note:** The `.env` file, `.venv/` virtual environment, and `outputs/` directory are maintained locally and excluded from version control.
 
 ## Installation and Setup
 
@@ -121,23 +121,42 @@ Previously saved copies can be accessed through the application's main menu.
 
 ## Running Tests
 
-Run the complete automated test suite:
+COPYFORGE-AI separates offline unit tests from live Gemini integration tests.
+
+### Offline Unit Tests
+
+Run the automated unit test suite:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The test suite covers:
+These tests do not require a Gemini API key or an active API connection. External API calls are mocked where appropriate.
+
+The suite covers:
 
 - Copywriting functionality
 - Input validation
-- Synchronous and asynchronous generation
+- Synchronous and asynchronous generation logic
 - Concurrent generation
-- Gemini API connectivity
 - Retry handling
 - File saving and copy history
 
-**Latest test result:** 21 tests passed.
+**Latest verified result:** 19 tests passed.
+
+### Gemini Integration Tests
+
+Integration tests verify actual communication with the Gemini API.
+
+These tests require a valid `GEMINI_API_KEY` configured in your local `.env` file.
+
+Run them separately:
+
+```bash
+python -m unittest discover -s tests -p "integration_gemini.py" -v
+```
+
+Unlike offline unit tests, integration tests make actual API requests and require an internet connection.
 
 ## Output Storage
 

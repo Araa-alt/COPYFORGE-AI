@@ -5,23 +5,37 @@ import time
 from google import genai
 from google.genai import types, errors
 
-from src.config import GEMINI_API_KEY
+from src.config import get_api_key
 
 
 # Shared synchronous Gemini client
-client = genai.Client(api_key=GEMINI_API_KEY)
-
+client = None
 _sync_client_closed = False
+
+
+def get_sync_client():
+    """
+    Create the synchronous Gemini client when needed.
+    """
+
+    global client, _sync_client_closed
+
+    if client is None or _sync_client_closed:
+        client = genai.Client(api_key=get_api_key())
+        _sync_client_closed = False
+
+    return client
+
 
 # Retry configuration
 MAX_ATTEMPTS = 3
 
 RETRYABLE_STATUS_CODES = {
-    429,  # Too many requests
-    500,  # Internal server error
-    502,  # Bad gateway
-    503,  # Service unavailable
-    504   # Gateway timeout
+    429,
+    500,
+    502,
+    503,
+    504
 }
 
 
@@ -35,10 +49,12 @@ def generate_text(
     with automatic retry handling.
     """
 
+    gemini_client = get_sync_client()
+
     for attempt in range(1, MAX_ATTEMPTS + 1):
 
         try:
-            response = client.models.generate_content(
+            response = gemini_client.models.generate_content(
                 model="gemini-3.5-flash-lite",
                 contents=prompt,
                 config=types.GenerateContentConfig(
@@ -79,7 +95,7 @@ async def generate_text_async(
     """
 
     async_client_owner = genai.Client(
-        api_key=GEMINI_API_KEY
+        api_key=get_api_key()
     )
 
     try:
@@ -126,8 +142,8 @@ def close_sync_client():
     Close the shared synchronous Gemini client.
     """
 
-    global _sync_client_closed
+    global client, _sync_client_closed
 
-    if not _sync_client_closed:
+    if client is not None and not _sync_client_closed:
         client.close()
         _sync_client_closed = True
