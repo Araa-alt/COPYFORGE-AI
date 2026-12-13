@@ -1,6 +1,6 @@
 # COPYFORGE-AI
 
-**Your AI-Powered Copywriting Assistant**
+### Your AI-Powered Copywriting Assistant
 
 COPYFORGE-AI is a Python-based command-line application that uses Google's Gemini API to transform ordinary text into engaging, platform-specific copy.
 
@@ -37,7 +37,6 @@ COPYFORGE-AI/
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-├── .env
 │
 ├── src/
 │   ├── __init__.py
@@ -49,21 +48,21 @@ COPYFORGE-AI/
 │   ├── file_manager.py
 │   └── history_manager.py
 │
-├── tests/
-│   ├── test_copywriter.py
-│   ├── test_gemini.py
-│   ├── test_retry.py
-│   └── test_file_manager.py
-│
-└── outputs/
+└── tests/
+    ├── test_copywriter.py
+    ├── test_gemini.py
+    ├── test_retry.py
+    └── test_file_manager.py
 ```
+
+**Note:** The `.env` file, `.venv/` virtual environment, and `outputs/` directory are created or maintained locally and excluded from version control.
 
 ## Installation and Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/Araa-alt/COPYFORGE-AI.git
 cd COPYFORGE-AI
 ```
 
@@ -75,7 +74,7 @@ python -m venv .venv
 
 ### 3. Activate the virtual environment
 
-**Windows PowerShell:**
+Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -138,11 +137,15 @@ The test suite covers:
 - Retry handling
 - File saving and copy history
 
+**Latest test result:** 21 tests passed.
+
 ## Output Storage
 
 Generated copies are stored as `.txt` files inside the `outputs/` directory.
 
 Each saved file includes generation details such as the selected platform, tone, output length, date, and generated content.
+
+The output directory is excluded from Git version control.
 
 ## AI Model
 
@@ -156,4 +159,4 @@ This project was developed as part of an AI/ML internship assignment to explore 
 
 ---
 
-**Developed as part of the DecodeLabs AI/ML Internship.**
+Developed as part of the DecodeLabs AI/ML Internship.
