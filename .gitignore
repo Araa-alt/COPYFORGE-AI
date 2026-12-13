@@ -1,0 +1,26 @@
+
+# Virtual environment
+.venv/
+venv/
+
+# API keys and environment variables
+.env
+.env.*
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VS Code
+.vscode/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Generated output files
+outputs/
